@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tickets | SupportDesk AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-slate-100 min-h-screen text-slate-800">
+    <div class="max-w-7xl mx-auto p-6 md:p-10">
+      <!-- Header -->
+      <!-- Header -->
+      <header class="flex justify-between items-center mb-8">
+        <div>
+          <h1 class="text-3xl font-bold">Support Tickets</h1>
+          <p class="text-slate-500 mt-1">Manage customer support requests</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Notifications -->
+          <a
+            href="{% url 'notification_list' %}"
+            class="relative bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-lg hover:bg-slate-50"
+          >
+            🔔 Notifications {% if unread_notification_count > 0 %}
+            <span
+              class="ml-1 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full"
+            >
+              {{ unread_notification_count }}
+            </span>
+            {% endif %}
+          </a>
+
+          <a href="{% url 'ticket_analytics' %}"
+            class="block px-4 py-3 hover:bg-slate-800 rounded-lg">
+            Analytics
+          </a>
+
+          <!-- New Ticket -->
+          <a
+            href="{% url 'ticket_create' %}"
+            class="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700"
+          >
+            + New Ticket
+          </a>
+        </div>
+      </header>
+
+      <!-- Search and Filters -->
+      <div class="bg-white rounded-xl shadow-sm border p-5 mb-6">
+        <form
+          method="GET"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"
+        >
+          <input
+            type="text"
+            name="search"
+            value="{{ search_query }}"
+            placeholder="Search tickets..."
+            class="border border-gray-300 rounded-lg px-4 py-3 w-full"
+          />
+
+          <select
+            name="status"
+            class="border border-gray-300 rounded-lg px-4 py-3"
+          >
+            <option value="">All Statuses</option>
+            {% for value, label in status_choices %}
+            <option
+              value="{{ value }}"
+              {%
+              if
+              status_filter=""
+              ="value"
+              %}selected{%
+              endif
+              %}
+            >
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+
+          <select
+            name="priority"
+            class="border border-gray-300 rounded-lg px-4 py-3"
+          >
+            <option value="">All Priorities</option>
+            {% for value, label in priority_choices %}
+            <option
+              value="{{ value }}"
+              {%
+              if
+              priority_filter=""
+              ="value"
+              %}selected{%
+              endif
+              %}
+            >
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+
+          <select
+            name="category"
+            class="border border-gray-300 rounded-lg px-4 py-3"
+          >
+            <option value="">All Categories</option>
+            {% for value, label in category_choices %}
+            <option
+              value="{{ value }}"
+              {%
+              if
+              category_filter=""
+              ="value"
+              %}selected{%
+              endif
+              %}
+            >
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+
+          <button
+            type="submit"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-5 py-3 font-medium"
+          >
+            Search / Filter
+          </button>
+        </form>
+
+        <div class="mt-3">
+          <a
+            href="{% url 'ticket_list' %}"
+            class="text-sm text-indigo-600 hover:underline"
+          >
+            Clear filters
+          </a>
+        </div>
+      </div>
+
+      <!-- Tickets Table -->
+      <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-slate-50 text-slate-500 text-sm">
+            <tr>
+              <th class="p-4">Subject</th>
+              <th class="p-4">Customer</th>
+              <th class="p-4">Category</th>
+              <th class="p-4">Priority</th>
+              <th class="p-4">Status</th>
+              <th class="p-4">Created</th>
+              <th class="p-4">Ticket Age</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for ticket in tickets %}
+            <tr class="border-t hover:bg-slate-50">
+              <td class="p-4 font-medium">
+                <a
+                  href="{% url 'ticket_detail' ticket.id %}"
+                  class="text-blue-600 hover:underline"
+                >
+                  {{ ticket.subject }}
+                </a>
+              </td>
+
+              <td class="p-4">{{ ticket.customer_name }}</td>
+
+              <td class="p-4">{{ ticket.get_category_display }}</td>
+
+              <!-- Priority Badges -->
+              <td class="p-4">
+                {% if ticket.priority == 'urgent' %}
+                <span
+                  class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700"
+                >
+                  Urgent
+                </span>
+                {% elif ticket.priority == 'high' %}
+                <span
+                  class="px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700"
+                >
+                  High
+                </span>
+                {% elif ticket.priority == 'medium' %}
+                <span
+                  class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700"
+                >
+                  Medium
+                </span>
+                {% else %}
+                <span
+                  class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700"
+                >
+                  Low
+                </span>
+                {% endif %}
+              </td>
+
+              <!-- Status -->
+              <td class="p-4">
+                {% if ticket.status == 'open' %}
+                <span
+                  class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700"
+                >
+                  Open
+                </span>
+                {% elif ticket.status == 'in_progress' %}
+                <span
+                  class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700"
+                >
+                  In Progress
+                </span>
+                {% elif ticket.status == 'resolved' %}
+                <span
+                  class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700"
+                >
+                  Resolved
+                </span>
+                {% endif %}
+              </td>
+
+              <td class="p-4">{{ ticket.created_at|date:"M d, Y" }}</td>
+
+              <!-- Ticket Age and Overdue Status -->
+              <td class="p-4 whitespace-nowrap">
+                <div class="text-sm font-medium text-gray-900">
+                  {{ ticket.age_in_days }} day{{ ticket.age_in_days|pluralize }}
+                </div>
+
+                {% if ticket.status == 'resolved' %}
+                <span
+                  class="inline-flex px-2 py-1 mt-1 text-xs font-semibold rounded-full bg-green-100 text-green-700"
+                >
+                  Resolved
+                </span>
+                {% elif ticket.is_overdue %}
+                <span
+                  class="inline-flex px-2 py-1 mt-1 text-xs font-semibold rounded-full bg-red-100 text-red-700"
+                >
+                  Overdue
+                </span>
+                {% else %}
+                <span
+                  class="inline-flex px-2 py-1 mt-1 text-xs font-semibold rounded-full bg-green-100 text-green-700"
+                >
+                  On Track
+                </span>
+                {% endif %}
+              </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+              <td colspan="7" class="p-10 text-center text-slate-400">
+                No tickets found. Create your first ticket.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Back to Dashboard -->
+      <a href="{% url 'dashboard' %}" class="inline-block mt-6 text-blue-600">
+        ← Back to Dashboard
+      </a>
+    </div>
+  </body>
+</html>

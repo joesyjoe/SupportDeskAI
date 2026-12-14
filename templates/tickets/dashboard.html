@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SupportDesk AI | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-slate-100 text-slate-800">
+    <div class="flex min-h-screen">
+      <!-- Sidebar -->
+      <aside class="w-64 bg-slate-900 text-white p-6 hidden md:block">
+        <h1 class="text-2xl font-bold mb-10">
+          SupportDesk<span class="text-blue-400"> AI</span>
+        </h1>
+
+        <nav class="space-y-3">
+          <a href="/" class="block bg-blue-600 rounded-lg px-4 py-3">
+            Dashboard
+          </a>
+
+          <a
+            href="{% url 'ticket_list' %}"
+            class="block px-4 py-3 hover:bg-slate-800 rounded-lg">
+            Tickets
+          </a>
+
+          <a
+            href="{% url 'ticket_create' %}"
+            class="block px-4 py-3 hover:bg-slate-800 rounded-lg">
+            + New Ticket
+          </a>
+
+          <a
+            href="{% url 'my_tickets' %}"
+            class="block px-4 py-3 hover:bg-slate-800 rounded-lg">
+            My Tickets
+          </a>
+
+          <a href="{% url 'ticket_analytics' %}"
+            class="block px-4 py-3 hover:bg-slate-800 rounded-lg">
+            Analytics
+          </a>
+
+          <!-- Notifications -->
+          <a
+            href="{% url 'notification_list' %}"
+            class="flex items-center justify-between px-4 py-3 hover:bg-slate-800 rounded-lg">
+            <span class="flex items-center gap-3">
+              <span>🔔</span>
+              Notifications
+            </span>
+
+            {% if unread_notification_count > 0 %}
+            <span
+              class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+              {{ unread_notification_count }}
+            </span>
+            {% endif %}
+          </a>
+
+          <a
+            href="/admin/"
+            class="block px-4 py-3 hover:bg-slate-800 rounded-lg">
+            Admin Panel
+          </a>
+
+          <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+
+            <button
+              type="submit"
+              class="bg-red-50 text-red-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-100 transition">
+              Logout
+            </button>
+          </form>
+        </nav>
+
+        <div class="mt-12 text-sm text-slate-400">
+          AI-powered support management
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-6 md:p-10">
+        <header class="flex justify-between items-center mb-10">
+          <div>
+            <h2 class="text-3xl font-bold">Dashboard</h2>
+            <p class="text-slate-500 mt-1">
+              Welcome to your support management workspace.
+            </p>
+          </div>
+
+          <a
+            href="/admin/"
+            class="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700">
+            Manage Tickets
+          </a>
+        </header>
+
+        <!-- Statistics -->
+        <section
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+          <div class="bg-white p-6 rounded-xl shadow-sm">
+            <p class="text-slate-500 text-sm">Total Tickets</p>
+            <h3 class="text-3xl font-bold mt-3">{{ total_tickets }}</h3>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl shadow-sm">
+            <p class="text-slate-500 text-sm">Open Tickets</p>
+            <h3 class="text-3xl font-bold text-blue-600 mt-3">
+              {{ open_tickets }}
+            </h3>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl shadow-sm">
+            <p class="text-slate-500 text-sm">In Progress</p>
+            <h3 class="text-3xl font-bold text-amber-500 mt-3">
+              {{ in_progress }}
+            </h3>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl shadow-sm">
+            <p class="text-slate-500 text-sm">Resolved</p>
+            <h3 class="text-3xl font-bold text-green-600 mt-3">
+              {{ resolved_tickets }}
+            </h3>
+          </div>
+        </section>
+
+        <div class="bg-white rounded-xl shadow-sm border p-6 mt-6">
+          <h2 class="text-lg font-semibold mb-6">Ticket Status Overview</h2>
+
+          <!-- Open Tickets -->
+          <div class="mb-6">
+            <div class="flex justify-between mb-2">
+              <span class="text-sm font-medium text-gray-700">
+                Open Tickets
+              </span>
+
+              <span class="text-sm text-gray-500">
+                {{ open_tickets }} ({{ open_percentage }}%)
+              </span>
+            </div>
+
+            <div class="w-full bg-gray-100 rounded-full h-3">
+              <div
+                class="bg-blue-500 h-3 rounded-full"
+                style="--bar-width: {{ open_percentage }}%; width: var(--bar-width);"></div>
+            </div>
+          </div>
+
+          <!-- In Progress Tickets -->
+          <div class="mb-6">
+            <div class="flex justify-between mb-2">
+              <span class="text-sm font-medium text-gray-700">
+                In Progress
+              </span>
+
+              <span class="text-sm text-gray-500">
+                {{ in_progress }} ({{ progress_percentage }}%)
+              </span>
+            </div>
+
+            <div class="w-full bg-gray-100 rounded-full h-3">
+              <div
+                class="bg-yellow-500 h-3 rounded-full"
+                style="--bar-width: {{ progress_percentage }}%; width: var(--bar-width);"></div>
+            </div>
+          </div>
+
+          <!-- Resolved Tickets -->
+          <div>
+            <div class="flex justify-between mb-2">
+              <span class="text-sm font-medium text-gray-700">
+                Resolved Tickets
+              </span>
+
+              <span class="text-sm text-gray-500">
+                {{ resolved_tickets }} ({{ resolved_percentage }}%)
+              </span>
+            </div>
+
+            <div class="w-full bg-gray-100 rounded-full h-3">
+              <div
+                class="bg-green-500 h-3 rounded-full"
+                style="--bar-width: {{ resolved_percentage }}%; width: var(--bar-width);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overdue Tickets -->
+        <div class="bg-white rounded-xl shadow-sm border p-6">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-medium text-gray-500">Overdue Tickets</p>
+
+            <span class="bg-red-100 text-red-600 p-2 rounded-lg"> ! </span>
+          </div>
+
+          <h3 class="text-3xl font-bold text-red-600 mt-3">
+            {{ overdue_tickets }}
+          </h3>
+
+          <p class="text-sm text-gray-500 mt-2">Unresolved for 3+ days</p>
+        </div>
+
+        <!-- Urgent Ticket Alerts -->
+        <div
+          class="bg-white rounded-xl shadow-sm border border-red-200 p-6 mt-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">
+                Urgent Ticket Alerts
+              </h2>
+              <p class="text-sm text-slate-500 mt-1">
+                Unresolved tickets requiring immediate attention
+              </p>
+            </div>
+
+            <span
+              class="bg-red-100 text-red-700 text-sm font-semibold px-3 py-1 rounded-full">
+              {{ urgent_tickets }} Urgent
+            </span>
+          </div>
+
+          {% for ticket in urgent_ticket_list %}
+
+          <div
+            class="border-t py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-slate-800">{{ ticket.subject }}</h3>
+
+              <p class="text-sm text-slate-500 mt-1">
+                Customer: {{ ticket.customer_name }}
+              </p>
+
+              <p class="text-xs text-slate-400 mt-1">
+                Created: {{ ticket.created_at|date:"M d, Y" }}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span
+                class="bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 rounded-full">
+                Urgent
+              </span>
+
+              <a
+                href="{% url 'ticket_detail' ticket.id %}"
+                class="text-blue-600 hover:underline text-sm font-medium">
+                View Ticket →
+              </a>
+            </div>
+          </div>
+
+          {% empty %}
+
+          <div class="border-t py-6 text-center">
+            <p class="text-green-600 font-medium">
+              No urgent tickets at the moment.
+            </p>
+            <p class="text-sm text-slate-500 mt-1">
+              All urgent support requests have been resolved.
+            </p>
+          </div>
+
+          {% endfor %}
+        </div>
+
+        <!-- Recent Tickets -->
+        <section class="bg-white rounded-xl shadow-sm p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Recent Tickets</h3>
+            <a href="/admin/" class="text-blue-600 text-sm font-medium">
+              View all
+            </a>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b text-slate-500 text-sm">
+                  <th class="py-3">Subject</th>
+                  <th class="py-3">Customer</th>
+                  <th class="py-3">Category</th>
+                  <th class="py-3">Priority</th>
+                  <th class="py-3">Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for ticket in recent_tickets %}
+                <tr class="border-b last:border-0">
+                  <td class="py-4 font-medium">{{ ticket.subject }}</td>
+                  <td class="py-4">{{ ticket.customer_name }}</td>
+                  <td class="py-4">{{ ticket.get_category_display }}</td>
+                  <td class="py-4">{{ ticket.get_priority_display }}</td>
+                  <td class="py-4">{{ ticket.get_status_display }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="py-10 text-center text-slate-400">
+                    No support tickets available yet.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="mt-10 text-center text-sm text-slate-400">
+          SupportDesk AI &copy; 2026. All rights reserved.
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

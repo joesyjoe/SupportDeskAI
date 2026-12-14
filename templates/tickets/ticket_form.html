@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Ticket | SupportDesk AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+<div class="max-w-3xl mx-auto p-6 md:p-10">
+
+    <header class="mb-8">
+        <a href="{% url 'ticket_list' %}" class="text-blue-600 text-sm">
+            ← Back to Tickets
+        </a>
+        <h1 class="text-3xl font-bold mt-4">Create New Ticket</h1>
+        <p class="text-slate-500 mt-1">Enter the customer's support request.</p>
+    </header>
+
+    <form method="POST" class="bg-white p-6 md:p-8 rounded-xl shadow-sm space-y-5">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div>
+            <label class="block font-medium mb-2">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {% if field.errors %}
+                <div class="text-red-600 text-sm mt-1">
+                    {{ field.errors }}
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="flex gap-3 pt-4">
+            <button type="submit"
+                    class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+                Create Ticket
+            </button>
+
+            <a href="{% url 'ticket_list' %}"
+               class="bg-slate-200 px-6 py-3 rounded-lg hover:bg-slate-300">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+<style>
+    input, select, textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: white;
+        margin-top: 4px;
+    }
+    textarea {
+        resize: vertical;
+    }
+</style>
+
+</body>
+</html>
