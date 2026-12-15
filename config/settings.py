@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+from urllib.parse import urlparse
+
 
 
 import os
@@ -32,16 +34,38 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = os.getenv(
-    'ALLOWED_HOSTS',
-    '127.0.0.1,localhost'
-).split(',')
+# Allowed Hosts
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        '127.0.0.1,localhost'
+    ).split(',')
+    if host.strip()
+]
 
+# Uppcoder application URL
+UPPCODER_SELF_URL = os.getenv('UPPCODER_SELF_URL', '')
+
+if UPPCODER_SELF_URL:
+    app_host = urlparse(UPPCODER_SELF_URL).hostname
+    if app_host and app_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(app_host)
+
+# CSRF Trusted Origins
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
 ]
+
+if UPPCODER_SELF_URL and UPPCODER_SELF_URL not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(UPPCODER_SELF_URL)
+
+SECURE_PROXY_SSL_HEADER = (
+    'HTTP_X_FORWARDED_PROTO',
+    'https'
+)
 
 
 # Application definition
@@ -102,7 +126,6 @@ if DATABASE_URL:
         'default': dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=600,
-            ssl_require=True
         )
     }
 else:
